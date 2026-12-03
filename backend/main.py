@@ -32,52 +32,6 @@ class ParametrySymulacji(BaseModel):
 def sigmoid(x):
     return 1 / (1 + np.exp(-x))
 
-class Agent():
-    def __init__(self):
-        self.wrodzony_stan = np.random.randn(1,4) * 0.1
-        self.stan_wewnetrzny = np.copy(self.wrodzony_stan) 
-        self.wagi_wejscia_rekurencyjne = np.random.randn(4,4) * 0.1
-        self.wagi_wejscia = np.random.randn(2,4) * 0.1
-        self.bias_wejscia = np.random.randn(1,4) * 0.1       
-        self.wagi_wyjscia = np.random.randn(4,1) * 0.1
-        self.bias_wyjscia = np.random.randn(1,1) * 0.1  
-        
-        self.struktura_wag = ['wrodzony_stan', 'wagi_wejscia_rekurencyjne', 
-                              'wagi_wejscia', 'bias_wejscia', 
-                              'wagi_wyjscia', 'bias_wyjscia']
-
-    def resetuj_pamiec(self):
-        self.stan_wewnetrzny = np.copy(self.wrodzony_stan)
-
-    def krok(self, x):
-        self.stan_wewnetrzny = np.tanh(np.dot(x, self.wagi_wejscia) + 
-                                       np.dot(self.stan_wewnetrzny, self.wagi_wejscia_rekurencyjne) + 
-                                       self.bias_wejscia)
-        return sigmoid((np.dot(self.stan_wewnetrzny, self.wagi_wyjscia) + self.bias_wyjscia))
-
-    def mutuj(self, tempo_mutacji=0.03, szansa_na_mutacje_wagi=0.2):
-        for nazwa_wagi in self.struktura_wag:
-            waga = getattr(self, nazwa_wagi)
-            maska_mutacji = np.random.rand(*waga.shape) < szansa_na_mutacje_wagi
-            szum = np.random.randn(*waga.shape) * tempo_mutacji
-            setattr(self, nazwa_wagi, waga + (maska_mutacji * szum))
-
-    def sklonuj(self):
-        nowy = Agent()
-        for nazwa_wagi in self.struktura_wag:
-            setattr(nowy, nazwa_wagi, np.copy(getattr(self, nazwa_wagi)))
-        return nowy 
-
-    def krzyzuj_z(self, partner):
-        potomek = Agent()
-        for nazwa_wagi in self.struktura_wag:
-            waga_rodzic1 = getattr(self, nazwa_wagi)
-            waga_rodzic2 = getattr(partner, nazwa_wagi)
-            maska = np.random.rand(*waga_rodzic1.shape) > 0.5
-            setattr(potomek, nazwa_wagi, np.where(maska, waga_rodzic1, waga_rodzic2))
-        return potomek
-
-
 def rozegraj_gre(agent1, agent2, liczba_rund=100):
     agent1.resetuj_pamiec()
     agent2.resetuj_pamiec()
